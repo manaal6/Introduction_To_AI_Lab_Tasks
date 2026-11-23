@@ -4,7 +4,10 @@ __pycache__/
 env/
 *.pkl
 !lab06/*.pkl
+!lab09/*.pkl
 .env
 test_images/
 lab08/train.csv
 lab08/test.csv
+*.weights.h5
+*.h5
