@@ -1,0 +1,8 @@
+crewai==1.15.48
+crewai-tools==1.15.48
+litellm==1.112.1
+requests
+python-dotenv
+nbformat
+nbclient
+ipykernel
