@@ -8,6 +8,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const { SERPER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY } = process.env;
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+const GROQ_MODEL_2 = process.env.GROQ_MODEL_2 || "qwen/qwen3.8-27b";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 // 1) Serper (Google Search results)
@@ -40,7 +41,7 @@ ${context}`;
 }
 
 // 2) Groq (LLM)
-async function askGroq(prompt) {
+async function askGroq(prompt, model = GROQ_MODEL) {
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -48,7 +49,7 @@ async function askGroq(prompt) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: GROQ_MODEL,
+      model: model,
       messages: [{ role: "user", content: prompt }],
       temperature: 0.4,
     }),
@@ -80,14 +81,11 @@ app.post("/api/research", async (req, res) => {
     const prompt = buildPrompt(topic, results);
 
     // Dono AI parallel chalte hain; ek fail ho to dusra phir bhi dikhega
-    const [groq, gemini] = await Promise.allSettled([askGroq(prompt), askGemini(prompt)]);
+    let groq, gemini;
+    try { groq = await askGroq(prompt); } catch (e) { groq = "Error: " + e.message; }
+    try { gemini = await askGroq(prompt, GROQ_MODEL_2); } catch (e) { gemini = "Error: " + e.message; }
 
-    res.json({
-      topic,
-      sources: results,
-      groq: groq.status === "fulfilled" ? groq.value : "Error: " + groq.reason.message,
-      gemini: gemini.status === "fulfilled" ? gemini.value : "Error: " + gemini.reason.message,
-    });
+    res.json({ topic, sources: results, groq, gemini });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
@@ -95,4 +93,8 @@ app.post("/api/research", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log("Server chal gaya: http://localhost:" + PORT));
+if (require.main === module) {
+  app.listen(PORT, () => console.log("Server chal gaya: http://localhost:" + PORT));
+}
+
+module.exports = app;

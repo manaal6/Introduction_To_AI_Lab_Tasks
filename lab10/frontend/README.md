@@ -12,3 +12,9 @@
 - Serper: https://serper.dev
 - Groq: https://console.groq.com
 - Google Gemini: https://aistudio.google.com/apikey
+
+## Live demo
+
+https://lab10-topic-research.vercel.app
+
+Deployed on Vercel (Node/Express). Keys live in Vercel environment variables.

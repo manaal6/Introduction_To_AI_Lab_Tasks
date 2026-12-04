@@ -120,3 +120,10 @@ python -m venv .venv
 # add GROQ_API_KEY and SERPER_API_KEY to .env
 .venv\Scripts\python -m jupyter nbconvert --to notebook --execute --inplace Lab10_completed.ipynb
 ```
+
+## Live demo (permanent)
+
+Frontend deployed on Vercel: **https://lab10-topic-research.vercel.app**
+
+The page calls Serper for search and two Groq models (GPT-OSS-120B and GPT-OSS-20B) in sequence.
+API keys are stored as Vercel environment variables, never in the repository.
